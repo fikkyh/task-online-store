@@ -1,58 +1,216 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Online Store API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Project ini merupakan REST API sederhana menggunakan Laravel untuk simulasi sistem toko online.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Menampilkan daftar produk.
+- Membuat order pembelian produk.
+- Mengurangi stok secara otomatis setelah order berhasil.
+- Menggunakan Database Transaction.
+- Menggunakan `lockForUpdate()` untuk mencegah race condition saat banyak user melakukan checkout bersamaan.
+- Tersedia Seeder untuk data dummy.
+- Tersedia Feature Test.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+# Teknologi yang Digunakan
 
-## Learning Laravel
+- Laravel 13
+- PHP 8.3
+- MySQL
+- Eloquent ORM
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# Cara Menjalankan Project
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 1. Clone Repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/fikkyh/task-online-store.git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Masuk ke folder project
 
-## Contributing
+```bash
+cd task-online-store
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 2. Install Dependency
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer install
+```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 3. Copy File Environment
 
-## License
+Windows
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+copy .env.example .env
+```
+
+Linux / Mac
+
+```bash
+cp .env.example .env
+```
+
+---
+
+## 4. Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+---
+
+## 5. Konfigurasi Database
+
+Buat database baru, misalnya:
+
+```
+online_store
+```
+
+Kemudian ubah konfigurasi database pada file `.env`
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=online_store
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+---
+
+## 6. Migration dan Seeder
+
+Project ini sudah menyediakan migration dan seeder sehingga tidak perlu mengisi data produk secara manual.
+
+Jalankan:
+
+```bash
+php artisan migrate --seed
+```
+
+Atau jika ingin menghapus seluruh tabel kemudian membuat ulang database beserta data dummy:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Seeder akan membuat data berikut:
+
+| Produk | Stok |
+|---------|-----:|
+| Gitar Listrik Epiphone | 5 |
+| Gitar Listrik Gibson | 5 |
+| Gitar Listrik Lakewood | 5 |
+| Jersey Timnas Jepang 2026 | 10 |
+
+---
+
+# Menjalankan Aplikasi
+
+```bash
+php artisan serve
+```
+
+Aplikasi dapat diakses melalui:
+
+```
+http://127.0.0.1:8000
+```
+
+---
+
+# Menjalankan Testing
+
+Untuk memastikan seluruh fitur berjalan dengan baik, jalankan:
+
+```bash
+php artisan test
+```
+
+Apabila berhasil akan muncul hasil seperti berikut:
+
+```
+PASS Tests\Feature\OrderTest
+
+Tests: 3 passed
+```
+
+---
+
+# Endpoint API
+
+## Menampilkan Daftar Produk
+
+```
+GET /api/products
+```
+
+---
+
+## Membuat Order
+
+```
+POST /api/orders
+```
+
+Contoh Request
+
+```json
+{
+    "items": [
+        {
+            "product_id": 1,
+            "quantity": 2
+        },
+        {
+            "product_id": 4,
+            "quantity": 1
+        }
+    ]
+}
+```
+
+Contoh Response Berhasil
+
+```json
+{
+    "message": "Order berhasil dibuat",
+    "order_id": 1,
+    "total_price": 15450000
+}
+```
+
+Contoh Response Gagal
+
+```json
+{
+    "message": "Stock Gitar Listrik Epiphone tidak mencukupi. Sisa stock: 1"
+}
+```
+
+---
+
+# Catatan
+
+Project ini dibuat untuk memenuhi kebutuhan technical test dengan fokus pada penanganan race condition saat proses checkout.
+
+Race condition ditangani menggunakan:
+
+- Database Transaction
+- `lockForUpdate()`
+
+Dengan pendekatan tersebut, stok produk tidak akan menjadi minus meskipun terdapat banyak request yang melakukan checkout secara bersamaan.
